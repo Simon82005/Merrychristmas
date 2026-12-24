@@ -805,6 +805,7 @@
     .globe-img {
       position: absolute;
       inset: 0;
+      z-index: 2;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -818,6 +819,7 @@
     .globe-lines {
       position: absolute;
       inset: 0;
+      z-index: 1;
       background:
         repeating-linear-gradient(90deg, transparent 0 28px, rgba(160, 220, 255, 0.14) 28px 30px),
         repeating-linear-gradient(0deg, transparent 0 28px, rgba(160, 220, 255, 0.14) 28px 30px);
@@ -827,6 +829,7 @@
       position: absolute;
       top: 46%;
       left: 54%;
+      z-index: 3;
       transform: translate(-50%, -50%);
       font-size: 1.9rem;
       filter: drop-shadow(0 0 18px #ff5a7a);
@@ -1294,7 +1297,7 @@
         alt="Earth from space"
         onerror="this.style.display='none'"
       />
-      <div class="globe-lines" style="opacity: 0.35; pointer-events: none;"></div>
+      <div class="globe-lines" style="opacity: 0.22; pointer-events: none;"></div>
       <div class="globe-heart">❤️</div>
     </div>
     <p class="subtitle" style="max-width: 480px; margin-bottom: 22px;">
