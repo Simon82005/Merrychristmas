@@ -1064,11 +1064,7 @@
   <!-- Background Music (Place your MP3 file in the same folder as index.html and set MUSIC_FILE below) -->
   <audio id="bgMusic" loop preload="auto"></audio>
 
-  <!-- Sound Toggle & Non-intrusive Status Toast -->
-  <button id="sound-toggle" class="sound-toggle" aria-label="Toggle music">
-    <span id="sound-icon">🔇</span>
-    <span id="sound-label">Play Music</span>
-  </button>
+  <!-- Non-intrusive Status Toast -->
   <div id="toast-note" class="toast-note" role="status" aria-live="polite"></div>
 
   <!-- Subtle Chapter Progress Dots -->
@@ -1586,51 +1582,7 @@
     }
 
     function fadeVolume(targetVol, durationMs = 700, onDone) {
-      if (fadeInterval) clearInterval(fadeInterval);
-      const startVol = bgMusic.volume;
-      const steps = 14;
-      const stepTime = durationMs / steps;
-      let i = 0;
-      fadeInterval = setInterval(() => {
-        i++;
-        bgMusic.volume = Math.max(0, Math.min(1, startVol + ((targetVol - startVol) * i) / steps));
-        if (i >= steps) {
-          clearInterval(fadeInterval);
-          if (onDone) onDone();
-        }
-      }, stepTime);
-    }
-
-    function setSound(enabled, silentBlock = false) {
-      if (enabled) {
-        userPausedMusic = false;
-        bgMusic.volume = 0.05;
-        bgMusic.play()
-          .then(() => {
-            audioLoadError = false;
-            updateMusicButton(true);
-            fadeVolume(0.85, 800);
-          })
-          .catch(() => {
-            updateMusicButton(false);
-            if (!silentBlock) {
-              showToast(
-                audioLoadError
-                  ? `Place "${MUSIC_FILE}" next to index.html to play music.`
-                  : "Tap anywhere to start the music."
-              );
-            }
-          });
-      } else {
-        userPausedMusic = true;
-        fadeVolume(0, 350, () => {
-          bgMusic.pause();
-          bgMusic.volume = 0.85;
-          updateMusicButton(false);
-        });
-      }
-    }
-
+// ... existing code ... -->
     bgMusic.addEventListener('error', () => {
       audioLoadError = true;
       updateMusicButton(false);
