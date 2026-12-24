@@ -55,7 +55,7 @@
     #fx-canvas { z-index: 15; }
 
     /* =====================================================================
-       GLOBAL HUD: SOUND TOGGLE & CHAPTER PROGRESS DOTS
+       GLOBAL HUD: SOUND TOGGLE, TOAST & CHAPTER PROGRESS DOTS
        ===================================================================== */
     .sound-toggle {
       position: fixed;
@@ -79,6 +79,31 @@
     .sound-toggle:hover {
       background: rgba(245, 208, 118, 0.15);
       transform: translateY(-1px);
+    }
+
+    .toast-note {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      z-index: 120;
+      max-width: min(86vw, 320px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(12, 19, 32, 0.92);
+      border: 1px solid rgba(245, 208, 118, 0.48);
+      color: var(--cream);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .toast-note.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .chapter-nav {
@@ -506,15 +531,19 @@
     .envelope-wrap:hover .wax-seal { transform: scale(1.1); }
 
     .letter-paper {
+      position: relative;
       display: none;
       width: min(92vw, 620px);
       max-height: 76vh;
       overflow-y: auto;
-      background: linear-gradient(180deg, #fffaf0, #f5ebd4);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(180, 140, 80, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 78%, rgba(140, 95, 55, 0.07), transparent 48%),
+        linear-gradient(180deg, #fffaf0, #f5ebd4);
       color: #2c1e16;
       border-radius: 14px;
       padding: 30px 26px;
-      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(180, 140, 80, 0.12);
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.7), inset 0 0 46px rgba(180, 140, 80, 0.16);
       border: 1px solid rgba(180, 140, 80, 0.45);
       font-family: var(--font-script);
       font-size: clamp(1.08rem, 2.6vw, 1.24rem);
@@ -570,7 +599,7 @@
       height: 210px;
       border-radius: 8px;
       border: 6px solid #fff;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 0 28px rgba(0, 0, 0, 0.12);
       background: linear-gradient(135deg, #e7d8be, #cfb68e);
       display: flex;
       flex-direction: column;
@@ -587,9 +616,22 @@
       height: 100%;
       object-fit: cover;
       border-radius: 2px;
+      animation: kenBurnsMemory 11s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurnsMemory {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+    }
+    .book-meta {
+      margin-top: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #8a6239;
     }
     .book-caption {
-      margin-top: 14px;
+      margin-top: 6px;
       font-family: var(--font-script);
       font-style: italic;
       font-size: 1.25rem;
@@ -797,7 +839,10 @@
       height: clamp(180px, 42vw, 240px);
       border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #2d7bc4, #103b6b 58%, #041226 100%);
-      box-shadow: 0 0 60px rgba(64, 156, 255, 0.38), inset -18px -18px 36px rgba(0, 0, 0, 0.65);
+      box-shadow:
+        0 0 0 6px rgba(123, 223, 242, 0.14),
+        0 0 65px rgba(64, 156, 255, 0.45),
+        inset -18px -18px 36px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       margin: 18px 0;
       animation: globeZoom 6s ease-in-out infinite alternate;
@@ -1019,11 +1064,12 @@
   <!-- Background Music (Place your MP3 file in the same folder as index.html and set MUSIC_FILE below) -->
   <audio id="bgMusic" loop preload="auto"></audio>
 
-  <!-- Sound Toggle -->
+  <!-- Sound Toggle & Non-intrusive Status Toast -->
   <button id="sound-toggle" class="sound-toggle" aria-label="Toggle music">
     <span id="sound-icon">🔇</span>
     <span id="sound-label">Play Music</span>
   </button>
+  <div id="toast-note" class="toast-note" role="status" aria-live="polite"></div>
 
   <!-- Subtle Chapter Progress Dots -->
   <nav id="chapter-nav" class="chapter-nav" aria-label="Chapters"></nav>
@@ -1196,7 +1242,8 @@
       <p>No matter what tomorrow brings, I will always be thankful for the memories we've shared.</p>
       <p>Merry Christmas.</p>
       <p class="sig">With all my love,<br />Simon ❤️</p>
-      <div style="text-align:center; margin-top:20px;">
+      <div class="gap-row" style="margin-top:20px;">
+        <button class="btn-ghost" style="color:#4a2b1d; border-color:rgba(124,31,43,0.35); background:rgba(124,31,43,0.06);" onclick="foldLetter()">✉️ Fold Letter</button>
         <button class="btn-glow" onclick="goToScene(5)">📖 Open Our Story Book</button>
       </div>
     </article>
@@ -1212,6 +1259,7 @@
     <div class="storybook">
       <div id="book-page" class="book-page">
         <div id="photo-frame" class="photo-frame"></div>
+        <div id="book-meta" class="book-meta"></div>
         <div id="book-caption" class="book-caption"></div>
       </div>
       <div class="book-controls">
@@ -1362,9 +1410,14 @@
         <div id="verse-quote" class="verse-quote"></div>
         <div id="verse-ref" class="verse-ref"></div>
         <div id="verse-extra" class="verse-extra"></div>
-        <button id="verse-toggle-btn" class="btn-ghost mt-3" style="padding: 8px 16px; min-height: 38px; font-size: 0.82rem;" onclick="toggleChristmasVerse()">
-          ✨ Read Christmas Joy Verse (Luke 2:11)
-        </button>
+        <div class="gap-row mt-3">
+          <button id="verse-toggle-btn" class="btn-ghost" style="padding: 8px 16px; min-height: 38px; font-size: 0.82rem;" onclick="toggleChristmasVerse()">
+            ✨ Read Christmas Joy Verse (Luke 2:11)
+          </button>
+          <button class="btn-ghost" style="padding: 8px 16px; min-height: 38px; font-size: 0.82rem;" onclick="copyBlessing()">
+            📋 Copy Blessing
+          </button>
+        </div>
       </div>
 
       <div class="credits-footer">
@@ -1391,12 +1444,28 @@
 
     // Add your real photo filenames (e.g. "photo1.jpg") in the same folder as index.html
     const STORY_PAGES = [
-      { img: "", emoji: "✨", caption: "The day our story began." },
-      { img: "", emoji: "😊", caption: "A smile I'll never forget." },
-      { img: "", emoji: "💛", caption: "One of our happiest memories." },
-      { img: "", emoji: "🌟", caption: "The adventure that made us laugh all day." },
-      { img: "", emoji: "☕", caption: "The little moments that became my favorite memories." },
-      { img: "", emoji: "❤️", caption: "Every page of this story became beautiful because you were in it." }
+      { img: "", emoji: "✨", date: "Chapter I", caption: "The day our story began." },
+      { img: "", emoji: "😊", date: "Chapter II", caption: "A smile I'll never forget." },
+      { img: "", emoji: "💛", date: "Chapter III", caption: "One of our happiest memories." },
+      { img: "", emoji: "🌟", date: "Chapter IV", caption: "The adventure that made us laugh all day." },
+      { img: "", emoji: "☕", date: "Chapter V", caption: "The little moments that became my favorite memories." },
+      { img: "", emoji: "❤️", date: "Chapter VI", caption: "Every page of this story became beautiful because you were in it." }
+    ];
+
+    const CHAPTER_TITLES = [
+      "Forest & Cabin",
+      "Inside the Cabin",
+      "Christmas Village",
+      "Letter",
+      "Story Book",
+      "Garden of Love",
+      "Wish Star",
+      "Decorate Tree",
+      "Time Together",
+      "Across the World",
+      "Santa's Surprise",
+      "Fireworks",
+      "Final Message"
     ];
 
     const ROSE_MESSAGES = [
@@ -1427,7 +1496,20 @@
     };
 
     /* =====================================================================
-       CHAPTER NAVIGATION & SCENE MANAGEMENT
+       TOAST NOTIFICATION HELPER
+       ===================================================================== */
+    let toastTimeout = null;
+    function showToast(message) {
+      const el = document.getElementById('toast-note');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    /* =====================================================================
+       CHAPTER NAVIGATION, SWIPE & SCENE MANAGEMENT
        ===================================================================== */
     const TOTAL_SCENES = 13;
     let currentScene = 1;
@@ -1435,25 +1517,25 @@
 
     for (let i = 1; i <= TOTAL_SCENES; i++) {
       const dot = document.createElement('button');
+      const title = CHAPTER_TITLES[i - 1] || `Chapter ${i}`;
       dot.className = 'chapter-dot' + (i === 1 ? ' active' : '');
-      dot.setAttribute('aria-label', `Go to chapter ${i}`);
+      dot.setAttribute('aria-label', `Go to chapter ${i}: ${title}`);
+      dot.setAttribute('title', `${i}. ${title}`);
       dot.addEventListener('click', () => goToScene(i));
       navEl.appendChild(dot);
     }
 
     function goToScene(num) {
-      if (num < 1 || num > TOTAL_SCENES) return;
+      if (num < 1 || num > TOTAL_SCENES || num === currentScene) return;
       document.getElementById(`scene-${currentScene}`).classList.remove('active');
       currentScene = num;
       const target = document.getElementById(`scene-${currentScene}`);
       target.classList.add('active');
       target.scrollTop = 0;
 
-      // Update dots
       const dots = navEl.querySelectorAll('.chapter-dot');
       dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentScene));
 
-      // Scene-specific hooks
       if (currentScene === 12) {
         startFireworksShow();
       } else {
@@ -1461,12 +1543,34 @@
       }
     }
 
+    // Swipe left/right to move between chapters on touch devices
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        if (dx < 0 && currentScene < TOTAL_SCENES) goToScene(currentScene + 1);
+        if (dx > 0 && currentScene > 1) goToScene(currentScene - 1);
+      }
+    }, { passive: true });
+
     /* =====================================================================
-       HTML5 BACKGROUND MUSIC (#bgMusic)
+       HTML5 BACKGROUND MUSIC (#bgMusic) WITH SOFT FADE & FALLBACK NOTE
        ===================================================================== */
     const bgMusic = document.getElementById('bgMusic');
     bgMusic.src = MUSIC_FILE;
     let musicPlaying = false;
+    let audioLoadError = false;
+    let fadeInterval = null;
+    let userPausedMusic = false;
 
     const earthImg = document.getElementById('earth-globe-img');
     if (earthImg && EARTH_IMAGE) {
@@ -1481,29 +1585,77 @@
       if (label) label.textContent = playing ? 'Pause Music' : 'Play Music';
     }
 
-    function setSound(enabled) {
+    function fadeVolume(targetVol, durationMs = 700, onDone) {
+      if (fadeInterval) clearInterval(fadeInterval);
+      const startVol = bgMusic.volume;
+      const steps = 14;
+      const stepTime = durationMs / steps;
+      let i = 0;
+      fadeInterval = setInterval(() => {
+        i++;
+        bgMusic.volume = Math.max(0, Math.min(1, startVol + ((targetVol - startVol) * i) / steps));
+        if (i >= steps) {
+          clearInterval(fadeInterval);
+          if (onDone) onDone();
+        }
+      }, stepTime);
+    }
+
+    function setSound(enabled, silentBlock = false) {
       if (enabled) {
+        userPausedMusic = false;
+        bgMusic.volume = 0.05;
         bgMusic.play()
-          .then(() => updateMusicButton(true))
+          .then(() => {
+            audioLoadError = false;
+            updateMusicButton(true);
+            fadeVolume(0.85, 800);
+          })
           .catch(() => {
-            // Gracefully handle browser autoplay blocks or missing MP3 file
             updateMusicButton(false);
+            if (!silentBlock) {
+              showToast(
+                audioLoadError
+                  ? `Place "${MUSIC_FILE}" next to index.html to play music.`
+                  : "Tap anywhere to start the music."
+              );
+            }
           });
       } else {
-        bgMusic.pause();
-        updateMusicButton(false);
+        userPausedMusic = true;
+        fadeVolume(0, 350, () => {
+          bgMusic.pause();
+          bgMusic.volume = 0.85;
+          updateMusicButton(false);
+        });
       }
     }
 
+    bgMusic.addEventListener('error', () => {
+      audioLoadError = true;
+      updateMusicButton(false);
+    });
     bgMusic.addEventListener('play', () => updateMusicButton(true));
     bgMusic.addEventListener('pause', () => updateMusicButton(false));
-    document.getElementById('sound-toggle').addEventListener('click', () => setSound(!musicPlaying));
+    document.getElementById('sound-toggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSound(!musicPlaying);
+    });
+
+    // Attempt autoplay on load; if blocked by browser policy, unlock on first tap/key
+    function unlockAutoplayOnInteraction() {
+      if (!musicPlaying && !userPausedMusic) {
+        setSound(true, true);
+      }
+    }
+    document.addEventListener('pointerdown', unlockAutoplayOnInteraction, { once: true, passive: true });
+    document.addEventListener('keydown', unlockAutoplayOnInteraction, { once: true });
 
     /* =====================================================================
        CHAPTER 1: OPENING SEQUENCE
        ===================================================================== */
     function beginExperience(withSound) {
-      if (withSound) setSound(true);
+      if (withSound || !userPausedMusic) setSound(true, true);
       document.getElementById('opening-start').classList.add('hidden');
       document.getElementById('scene-1').classList.add('moonlit');
       setTimeout(() => {
@@ -1522,15 +1674,20 @@
     }
 
     /* =====================================================================
-       CHAPTER 4: OPEN LETTER
+       CHAPTER 4: OPEN & FOLD LETTER
        ===================================================================== */
     function openLetter() {
       document.getElementById('envelope-wrap').style.display = 'none';
       document.getElementById('letter-paper').classList.add('open');
     }
 
+    function foldLetter() {
+      document.getElementById('letter-paper').classList.remove('open');
+      document.getElementById('envelope-wrap').style.display = 'flex';
+    }
+
     /* =====================================================================
-       CHRISTMAS BIBLE VERSE RENDER & TOGGLE
+       CHRISTMAS BIBLE VERSE RENDER, TOGGLE & COPY
        ===================================================================== */
     function renderChristmasVerse() {
       document.getElementById('verse-quote').textContent = CHRISTMAS_VERSE.quote;
@@ -1546,6 +1703,23 @@
         ? 'Hide Christmas Joy Verse'
         : `✨ Read ${CHRISTMAS_VERSE.pairedReference}`;
     }
+
+    function copyBlessing() {
+      const text = `${CHRISTMAS_VERSE.quote} — ${CHRISTMAS_VERSE.reference}`;
+      try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+        showToast("Blessing copied for Nabina ❤️");
+      } catch (err) {
+        showToast("Could not copy blessing on this device.");
+      }
+    }
     renderChristmasVerse();
 
     /* =====================================================================
@@ -1555,6 +1729,7 @@
     function renderBookPage() {
       const page = STORY_PAGES[currentBookPage];
       const frame = document.getElementById('photo-frame');
+      const meta = document.getElementById('book-meta');
       const caption = document.getElementById('book-caption');
       const counter = document.getElementById('book-counter');
       const nextBtn = document.getElementById('book-next-btn');
@@ -1564,6 +1739,7 @@
       } else {
         frame.innerHTML = `<div style="font-size:3.2rem; margin-bottom:6px;">${page.emoji}</div><div style="font-size:0.9rem; opacity:0.75;">Memory ${currentBookPage + 1}</div>`;
       }
+      meta.textContent = page.date || `Memory ${currentBookPage + 1}`;
       caption.textContent = page.caption;
       counter.textContent = `${currentBookPage + 1} / ${STORY_PAGES.length}`;
       nextBtn.textContent = currentBookPage === STORY_PAGES.length - 1 ? '🌹 Next Chapter' : 'Next →';
@@ -1740,19 +1916,21 @@
     let fireworksTimer = null;
     let textSequenceTimer = null;
 
-    function spawnSparkleBurst(x, y, count = 40) {
+    function spawnSparkleBurst(x, y, count = 40, includeHearts = false) {
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = Math.random() * 4.5 + 1.2;
+        const isHeart = includeHearts && i % 9 === 0;
         particles.push({
           x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
           decay: Math.random() * 0.018 + 0.012,
-          r: Math.random() * 2.8 + 1.2,
+          r: isHeart ? 13 : Math.random() * 2.8 + 1.2,
           color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)],
-          gravity: 0.05
+          gravity: 0.05,
+          glyph: isHeart ? '❤️' : null
         });
       }
     }
@@ -1760,7 +1938,7 @@
     function launchRandomFirework() {
       const x = Math.random() * fxCanvas.width * 0.8 + fxCanvas.width * 0.1;
       const y = Math.random() * fxCanvas.height * 0.45 + fxCanvas.height * 0.12;
-      spawnSparkleBurst(x, y, 55);
+      spawnSparkleBurst(x, y, 55, true);
     }
 
     function runFireworksTextSequence() {
@@ -1811,10 +1989,17 @@
           continue;
         }
         fCtx.globalAlpha = p.alpha;
-        fCtx.beginPath();
-        fCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        fCtx.fillStyle = p.color;
-        fCtx.fill();
+        if (p.glyph) {
+          fCtx.font = `${p.r}px serif`;
+          fCtx.textAlign = 'center';
+          fCtx.textBaseline = 'middle';
+          fCtx.fillText(p.glyph, p.x, p.y);
+        } else {
+          fCtx.beginPath();
+          fCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fCtx.fillStyle = p.color;
+          fCtx.fill();
+        }
       }
       fCtx.globalAlpha = 1;
       requestAnimationFrame(drawFX);
@@ -1823,6 +2008,7 @@
     window.addEventListener('load', () => {
       drawAmbient();
       drawFX();
+      setSound(true, true);
     });
   </script>
 </body>
