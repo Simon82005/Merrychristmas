@@ -347,77 +347,6 @@
       0% { opacity: 0.65; transform: scale(0.9); }
       100% { opacity: 1; transform: scale(1.25); }
     }
-    .opening-start {
-      position: relative;
-      z-index: 5;
-      text-align: center;
-      transition: opacity 0.9s ease, transform 0.9s ease;
-    }
-    .opening-start.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.95);
-    }
-    .forest-stage {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 2.2s ease;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .forest-stage.visible { opacity: 1; }
-    .moon {
-      position: absolute;
-      top: 10%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: clamp(72px, 12vw, 110px);
-      height: clamp(72px, 12vw, 110px);
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #fffef5, #e8dfb5 70%, #b8b08a 100%);
-      box-shadow: 0 0 60px rgba(255, 245, 200, 0.55), 0 0 120px rgba(180, 210, 255, 0.25);
-    }
-    .cabin-wrap {
-      position: absolute;
-      bottom: 8%;
-      left: 50%;
-      transform: translateX(-50%) scale(0.92);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: transform 3s ease;
-      pointer-events: auto;
-      z-index: 6;
-      width: min(92vw, 440px);
-    }
-    .forest-stage.visible .cabin-wrap { transform: translateX(-50%) scale(1); }
-    .nameplate {
-      margin-bottom: 12px;
-      padding: 8px 20px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #2b1d0d, #1a1106);
-      border: 1.5px solid var(--gold);
-      color: var(--gold);
-      font-family: var(--font-serif);
-      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-      letter-spacing: 0.05em;
-      box-shadow: 0 0 24px rgba(245, 208, 118, 0.35);
-      text-align: center;
-    }
-    .lantern-dot {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ffcf6b;
-      box-shadow: 0 0 16px 6px rgba(255, 195, 75, 0.55);
-      animation: lanternPulse 3s ease-in-out infinite alternate;
-    }
-    @keyframes lanternPulse {
-      0% { opacity: 0.6; transform: scale(0.9); }
-      100% { opacity: 1; transform: scale(1.2); }
-    }
 
     /* =====================================================================
        CHAPTER 2: INSIDE THE CABIN
@@ -1361,7 +1290,7 @@
       <img
         id="earth-globe-img"
         class="globe-img"
-        src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/600px-The_Earth_seen_from_Apollo_17.jpg"
+        src="earth.png"
         alt="Earth from space"
         onerror="this.style.display='none'"
       />
@@ -1451,8 +1380,8 @@
     // Put your MP3 file in the same folder as index.html and update the filename here
     const MUSIC_FILE = "music.mp3";
 
-    // Uses the Apollo 17 Earth photo directly, or replace with your own local image like "earth.jpg"
-    const EARTH_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/600px-The_Earth_seen_from_Apollo_17.jpg";
+    // Uses your local PNG Earth image in the same folder as index.html
+    const EARTH_IMAGE = "earth.png";
 
     // Change this to your exact anniversary / first-met date (YYYY-MM-DDTHH:mm:ss)
     const RELATIONSHIP_START_DATE = new Date('2021-12-10T00:00:00');
