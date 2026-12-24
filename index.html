@@ -83,21 +83,23 @@
 
     .toast-note {
       position: fixed;
-      top: 64px;
+      top: 66px;
       right: 16px;
-      z-index: 110;
+      z-index: 120;
       max-width: min(86vw, 320px);
       padding: 10px 14px;
       border-radius: 12px;
-      background: rgba(15, 20, 30, 0.88);
-      border: 1px solid rgba(245, 208, 118, 0.45);
+      background: rgba(12, 19, 32, 0.92);
+      border: 1px solid rgba(245, 208, 118, 0.48);
       color: var(--cream);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      line-height: 1.4;
       backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
       opacity: 0;
-      transform: translateY(-6px);
       pointer-events: none;
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateY(-6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
     .toast-note.show {
       opacity: 1;
@@ -143,6 +145,914 @@
       box-shadow: 0 0 10px var(--gold);
       transform: scale(1.35);
     }
+
+    /* =====================================================================
+       SCENE SYSTEM
+       ===================================================================== */
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px 72px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s ease;
+      z-index: 5;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* Typography Helpers */
+    .serif-title {
+      font-family: var(--font-serif);
+      color: var(--gold);
+      text-align: center;
+      text-shadow: 0 2px 24px rgba(245, 208, 118, 0.3);
+      line-height: 1.25;
+    }
+    .subtitle {
+      font-family: var(--font-script);
+      font-style: italic;
+      color: rgba(255, 248, 235, 0.88);
+      text-align: center;
+      font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+      line-height: 1.5;
+    }
+
+    /* Glowing CTA Buttons */
+    .btn-glow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 208, 118, 0.65);
+      background: linear-gradient(135deg, rgba(245, 208, 118, 0.22), rgba(212, 160, 56, 0.1));
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(245, 208, 118, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(8px);
+      transition: all 0.35s ease;
+      min-height: 46px;
+    }
+    .btn-glow:hover {
+      background: linear-gradient(135deg, rgba(245, 208, 118, 0.38), rgba(212, 160, 56, 0.22));
+      box-shadow: 0 0 34px rgba(245, 208, 118, 0.5);
+      transform: translateY(-2px);
+    }
+    .btn-glow:active { transform: translateY(0); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 248, 235, 0.85);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-height: 44px;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    /* =====================================================================
+       CHAPTER 1: OPENING SCENE
+       ===================================================================== */
+    #scene-1 {
+      background: #000;
+      transition: background 2.5s ease, opacity 1.1s ease;
+    }
+    #scene-1.moonlit {
+      background:
+        radial-gradient(circle at 50% 78%, rgba(255, 190, 90, 0.16) 0%, transparent 42%),
+        radial-gradient(ellipse at 25% 18%, rgba(60, 140, 210, 0.14) 0%, transparent 50%),
+        radial-gradient(ellipse at 75% 22%, rgba(45, 200, 160, 0.1) 0%, transparent 52%),
+        radial-gradient(circle at 50% 25%, #16284a 0%, #091224 55%, #02040a 100%);
+    }
+    .opening-start {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .opening-start.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+    .forest-stage {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 2.2s ease;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .forest-stage.visible { opacity: 1; }
+    .opening-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 16%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 28% 8%, #fff6d6, transparent),
+        radial-gradient(2px 2px at 42% 24%, #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 64% 12%, #dbeafe, transparent),
+        radial-gradient(2px 2px at 78% 19%, #fff6d6, transparent),
+        radial-gradient(1.5px 1.5px at 88% 9%, #ffffff, transparent),
+        radial-gradient(2px 2px at 18% 36%, #dbeafe, transparent),
+        radial-gradient(1.5px 1.5px at 82% 34%, #fff6d6, transparent),
+        radial-gradient(1.5px 1.5px at 34% 40%, #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 68% 38%, #dbeafe, transparent);
+      animation: twinkleStars 4.5s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes twinkleStars {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+    .moon {
+      position: absolute;
+      top: 9%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(78px, 13vw, 118px);
+      height: clamp(78px, 13vw, 118px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffef7, #efe5bc 68%, #c2b88f 100%);
+      box-shadow: 0 0 70px rgba(255, 245, 200, 0.7), 0 0 150px rgba(150, 200, 255, 0.35);
+    }
+    .cabin-wrap {
+      position: absolute;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 3s ease;
+      pointer-events: auto;
+      z-index: 6;
+      width: min(92vw, 440px);
+    }
+    .forest-stage.visible .cabin-wrap { transform: translateX(-50%) scale(1); }
+    .cabin-teaser {
+      margin-bottom: 10px;
+      font-family: var(--font-script);
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.18rem);
+      color: rgba(255, 244, 214, 0.92);
+      text-shadow: 0 0 14px rgba(245, 208, 118, 0.45);
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+    .nameplate {
+      margin-bottom: 10px;
+      padding: 8px 22px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #33210e, #1a1106);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--font-serif);
+      font-size: clamp(0.98rem, 2.6vw, 1.18rem);
+      letter-spacing: 0.05em;
+      box-shadow: 0 0 28px rgba(245, 208, 118, 0.45);
+      text-align: center;
+    }
+    .door-btn-pulse {
+      animation: doorGlowPulse 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes doorGlowPulse {
+      from { box-shadow: 0 0 18px rgba(245, 208, 118, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+      to { box-shadow: 0 0 38px rgba(245, 208, 118, 0.8), 0 0 60px rgba(255, 190, 90, 0.35); }
+    }
+    .cabin-smoke {
+      animation: smokeRise 4s ease-in-out infinite;
+    }
+    @keyframes smokeRise {
+      0% { opacity: 0; transform: translateY(0) scale(0.7); }
+      40% { opacity: 0.45; }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.4); }
+    }
+    .window-glow {
+      filter: drop-shadow(0 0 12px rgba(255, 207, 107, 0.9));
+    }
+    .lantern-dot {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffd77a;
+      box-shadow: 0 0 20px 8px rgba(255, 195, 75, 0.65);
+      animation: lanternPulse 3s ease-in-out infinite alternate;
+    }
+    @keyframes lanternPulse {
+      0% { opacity: 0.65; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* =====================================================================
+       CHAPTER 2: INSIDE THE CABIN
+       ===================================================================== */
+    #scene-2 {
+      background: radial-gradient(circle at 50% 60%, #4d2612 0%, #241008 60%, #0e0603 100%);
+    }
+    .cabin-interior {
+      width: min(94vw, 760px);
+      background: rgba(25, 12, 6, 0.6);
+      border: 1px solid rgba(245, 208, 118, 0.25);
+      border-radius: 24px;
+      padding: 24px 20px 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 0 80px rgba(255, 145, 50, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .cabin-visual-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      width: 100%;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gift-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .gift-tag {
+      background: #fff6e0;
+      color: #4a1c1c;
+      font-family: var(--font-script);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 6px 14px;
+      border-radius: 6px;
+      transform: rotate(-3deg);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .fireplace-glow {
+      animation: fireFlicker 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes fireFlicker {
+      0% { opacity: 0.78; transform: scaleY(0.96); }
+      50% { opacity: 1; transform: scaleY(1.04); }
+      100% { opacity: 0.85; transform: scaleY(1); }
+    }
+
+    /* =====================================================================
+       CHAPTER 3: THE CHRISTMAS VILLAGE (AURORA BOREALIS)
+       ===================================================================== */
+    #scene-3 {
+      background: linear-gradient(180deg, #04091a 0%, #0b1936 55%, #162a4a 100%);
+      overflow: hidden;
+    }
+    .aurora {
+      position: absolute;
+      top: -10%;
+      left: -20%;
+      width: 140%;
+      height: 55%;
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(45, 212, 160, 0.35), transparent 60%),
+        radial-gradient(ellipse at 70% 35%, rgba(90, 140, 255, 0.28), transparent 60%),
+        radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.2), transparent 65%);
+      filter: blur(38px);
+      animation: auroraDrift 11s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translateX(-4%) skewX(-8deg) scaleY(1); opacity: 0.75; }
+      100% { transform: translateX(4%) skewX(8deg) scaleY(1.15); opacity: 1; }
+    }
+    .village-signs {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0 18px;
+      z-index: 3;
+    }
+    .wood-sign {
+      background: linear-gradient(180deg, #3b2416, #24150c);
+      border: 1.5px solid rgba(245, 208, 118, 0.45);
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-family: var(--font-script);
+      font-style: italic;
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      color: var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    /* =====================================================================
+       CHAPTER 4: A LETTER FROM MY HEART
+       ===================================================================== */
+    #scene-4 {
+      background: radial-gradient(circle at 50% 40%, #241624 0%, #0d0912 70%, #050307 100%);
+    }
+    .envelope-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      animation: floatGentle 3.8s ease-in-out infinite;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .envelope {
+      position: relative;
+      width: min(86vw, 340px);
+      height: 215px;
+      background: linear-gradient(145deg, #f3e6cf, #e2cfa8);
+      border-radius: 12px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .envelope::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      border-left: min(43vw, 170px) solid transparent;
+      border-right: min(43vw, 170px) solid transparent;
+      border-top: 118px solid #d9c298;
+    }
+    .wax-seal {
+      position: relative;
+      z-index: 3;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e04a5a, #8b1220 75%);
+      border: 2px solid #590a13;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      color: #ffd8dc;
+      transition: transform 0.3s ease;
+    }
+    .envelope-wrap:hover .wax-seal { transform: scale(1.1); }
+
+    .letter-paper {
+      position: relative;
+      display: none;
+      width: min(92vw, 620px);
+      max-height: 76vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(180, 140, 80, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 78%, rgba(140, 95, 55, 0.07), transparent 48%),
+        linear-gradient(180deg, #fffaf0, #f5ebd4);
+      color: #2c1e16;
+      border-radius: 14px;
+      padding: 30px 26px;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.7), inset 0 0 46px rgba(180, 140, 80, 0.16);
+      border: 1px solid rgba(180, 140, 80, 0.45);
+      font-family: var(--font-script);
+      font-size: clamp(1.08rem, 2.6vw, 1.24rem);
+      line-height: 1.72;
+      animation: unfoldPaper 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .letter-paper.open { display: block; }
+    .letter-paper p { margin-bottom: 12px; }
+    .letter-paper .sig {
+      margin-top: 18px;
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: #7c1f2b;
+    }
+    @keyframes unfoldPaper {
+      from { opacity: 0; transform: translateY(24px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =====================================================================
+       CHAPTER 5: OUR STORY BOOK
+       ===================================================================== */
+    #scene-5 {
+      background: radial-gradient(circle at 50% 45%, #2a1812 0%, #120906 75%);
+    }
+    .storybook {
+      width: min(92vw, 480px);
+      background: linear-gradient(135deg, #4b2316, #2c120a);
+      border: 2px solid rgba(245, 208, 118, 0.55);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .book-page {
+      background: linear-gradient(180deg, #fbf4e4, #efe3c8);
+      color: #2f1f14;
+      border-radius: 10px;
+      padding: 18px;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .book-page.turning {
+      opacity: 0;
+      transform: rotateY(14deg) scale(0.97);
+    }
+    .photo-frame {
+      width: 100%;
+      height: 210px;
+      border-radius: 8px;
+      border: 6px solid #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 0 28px rgba(0, 0, 0, 0.12);
+      background: linear-gradient(135deg, #e7d8be, #cfb68e);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      color: #6b4e2e;
+      font-family: var(--font-script);
+      padding: 12px;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+      animation: kenBurnsMemory 11s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurnsMemory {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+    }
+    .book-meta {
+      margin-top: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #8a6239;
+    }
+    .book-caption {
+      margin-top: 6px;
+      font-family: var(--font-script);
+      font-style: italic;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #3a2314;
+    }
+    .book-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-top: 14px;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       CHAPTER 6: THE GARDEN OF LOVE
+       ===================================================================== */
+    #scene-6 {
+      background: radial-gradient(circle at 50% 60%, #0d3b2c 0%, #071f17 60%, #030d0a 100%);
+    }
+    .roses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 14px;
+      width: min(94vw, 680px);
+      margin: 18px 0;
+    }
+    .rose-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(245, 208, 118, 0.28);
+      border-radius: 16px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 112px;
+      cursor: pointer;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+    .rose-card:hover {
+      background: rgba(255, 107, 139, 0.14);
+      border-color: rgba(255, 107, 139, 0.6);
+      transform: translateY(-3px);
+    }
+    .rose-card .rose-icon {
+      font-size: 2rem;
+      transition: transform 0.5s ease;
+    }
+    .rose-card.bloomed {
+      background: rgba(200, 62, 77, 0.22);
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(255, 107, 139, 0.3);
+    }
+    .rose-card.bloomed .rose-icon { transform: scale(1.25); }
+    .rose-msg {
+      display: none;
+      margin-top: 8px;
+      font-family: var(--font-script);
+      font-size: 0.96rem;
+      color: var(--cream);
+      line-height: 1.3;
+    }
+    .rose-card.bloomed .rose-msg { display: block; animation: fadeIn 0.5s ease; }
+
+    /* =====================================================================
+       CHAPTER 7: WISH UPON A STAR
+       ===================================================================== */
+    #scene-7 {
+      background: radial-gradient(circle at 50% 20%, #101b38 0%, #060a18 65%, #020308 100%);
+    }
+    .wish-star-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 4rem;
+      filter: drop-shadow(0 0 24px rgba(255, 240, 160, 0.95));
+      animation: starPulse 2s ease-in-out infinite alternate;
+      transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.5s ease;
+      margin: 18px 0;
+    }
+    .wish-star-btn.fallen {
+      transform: translateY(150px) scale(0.75);
+      filter: drop-shadow(0 0 40px rgba(245, 208, 118, 1));
+    }
+    @keyframes starPulse {
+      from { transform: scale(0.92); opacity: 0.85; }
+      to { transform: scale(1.16); opacity: 1; }
+    }
+    .wish-message {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 1.2s ease;
+      max-width: 500px;
+      text-align: center;
+      font-family: var(--font-script);
+      font-style: italic;
+      font-size: clamp(1.2rem, 3vw, 1.5rem);
+      color: var(--gold);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .wish-message.show { opacity: 1; transform: translateY(0); }
+
+    /* =====================================================================
+       CHAPTER 8: DECORATING OUR TREE
+       ===================================================================== */
+    #scene-8 {
+      background: radial-gradient(circle at 50% 55%, #0d2224 0%, #050b12 75%);
+    }
+    .tree-deco-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: min(94vw, 600px);
+    }
+    .ornament-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ornament-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 208, 118, 0.4);
+      color: var(--cream);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-height: 42px;
+    }
+    .ornament-btn:hover { background: rgba(245, 208, 118, 0.2); transform: translateY(-2px); }
+    .ornament-btn.placed {
+      opacity: 0.38;
+      pointer-events: none;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .tree-star-top {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tree-star-top.lit {
+      opacity: 1;
+      transform: scale(1);
+      filter: drop-shadow(0 0 18px #ffd166);
+    }
+    .tree-svg-lit {
+      filter: drop-shadow(0 0 36px rgba(245, 208, 118, 0.55));
+    }
+
+    /* =====================================================================
+       CHAPTER 9: TIME TOGETHER
+       ===================================================================== */
+    #scene-9 {
+      background: radial-gradient(circle at 50% 45%, #19132c 0%, #090612 75%);
+    }
+    .clock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(84px, 1fr));
+      gap: 12px;
+      width: min(92vw, 520px);
+      margin: 22px 0;
+    }
+    @media (min-width: 600px) {
+      .clock-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    .time-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 208, 118, 0.35);
+      border-radius: 16px;
+      padding: 16px 8px;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(245, 208, 118, 0.12);
+    }
+    .time-num {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      color: var(--gold);
+      font-weight: 700;
+      display: block;
+    }
+    .time-lbl {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 248, 235, 0.72);
+    }
+
+    /* =====================================================================
+       CHAPTER 10: A JOURNEY ACROSS THE WORLD
+       ===================================================================== */
+    #scene-10 {
+      background: radial-gradient(circle at 50% 45%, #071b33 0%, #02060f 75%);
+    }
+    .globe-wrap {
+      position: relative;
+      width: clamp(180px, 42vw, 240px);
+      height: clamp(180px, 42vw, 240px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #2d7bc4, #103b6b 58%, #041226 100%);
+      box-shadow:
+        0 0 0 6px rgba(123, 223, 242, 0.14),
+        0 0 65px rgba(64, 156, 255, 0.45),
+        inset -18px -18px 36px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      margin: 18px 0;
+      animation: globeZoom 6s ease-in-out infinite alternate;
+    }
+    .globe-img {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      animation: earthRotate 36s linear infinite;
+    }
+    @keyframes earthRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .globe-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 28px, rgba(160, 220, 255, 0.14) 28px 30px),
+        repeating-linear-gradient(0deg, transparent 0 28px, rgba(160, 220, 255, 0.14) 28px 30px);
+      animation: globeSpin 14s linear infinite;
+    }
+    .globe-heart {
+      position: absolute;
+      top: 46%;
+      left: 54%;
+      z-index: 3;
+      transform: translate(-50%, -50%);
+      font-size: 1.9rem;
+      filter: drop-shadow(0 0 18px #ff5a7a);
+      animation: lanternPulse 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes globeSpin { from { background-position: 0 0; } to { background-position: 240px 0; } }
+    @keyframes globeZoom { from { transform: scale(0.95); } to { transform: scale(1.06); } }
+
+    /* =====================================================================
+       CHAPTER 11: SANTA'S SURPRISE
+       ===================================================================== */
+    #scene-11 {
+      background: radial-gradient(circle at 50% 25%, #162242 0%, #060a18 75%);
+    }
+    .santa-stage {
+      position: relative;
+      width: min(92vw, 520px);
+      height: 190px;
+      margin: 12px 0;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .santa-moon {
+      position: absolute;
+      top: 24px;
+      left: 48px;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffef0, #e6dba8);
+      box-shadow: 0 0 40px rgba(255, 240, 180, 0.55);
+    }
+    .sleigh-fly {
+      position: absolute;
+      top: 46px;
+      font-size: 2rem;
+      white-space: nowrap;
+      animation: flySleigh 9s linear infinite;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+    }
+    @keyframes flySleigh {
+      0% { left: calc(100% + 120px); transform: translateY(10px); }
+      50% { transform: translateY(-8px); }
+      100% { left: -160px; transform: translateY(6px); }
+    }
+    .crystal-heart {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 3rem;
+      filter: drop-shadow(0 0 24px rgba(130, 225, 255, 0.95));
+      animation: riseHeart 3s ease-in-out infinite alternate;
+    }
+    @keyframes riseHeart {
+      from { transform: translate(-50%, 6px) scale(0.95); }
+      to { transform: translate(-50%, -18px) scale(1.12); }
+    }
+
+    /* =====================================================================
+       CHAPTER 12: GRAND FIREWORKS FINALE
+       ===================================================================== */
+    #scene-12 {
+      background: radial-gradient(circle at 50% 80%, #110b1f 0%, #03040a 75%);
+    }
+    .firework-text {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: clamp(1.9rem, 6.5vw, 4rem);
+      letter-spacing: 0.08em;
+      color: #fff6d6;
+      text-shadow: 0 0 20px #ffd166, 0 0 44px #ff6b8b, 0 0 70px #ffd166;
+      min-height: 1.4em;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .firework-emoji-row {
+      position: relative;
+      z-index: 20;
+      font-size: 1.8rem;
+      letter-spacing: 0.5rem;
+      margin: 14px 0 22px;
+      opacity: 0.9;
+    }
+
+    /* =====================================================================
+       CHAPTER 13: FINAL MESSAGE & END CREDITS
+       ===================================================================== */
+    #scene-13 {
+      background: radial-gradient(circle at 50% 35%, #11241d 0%, #060d0b 70%, #020403 100%);
+    }
+    .final-card {
+      width: min(92vw, 640px);
+      max-height: 80vh;
+      overflow-y: auto;
+      background: rgba(10, 22, 18, 0.72);
+      border: 1px solid rgba(245, 208, 118, 0.35);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+    .final-card p {
+      font-family: var(--font-script);
+      font-size: clamp(1.08rem, 2.6vw, 1.24rem);
+      line-height: 1.7;
+      color: rgba(255, 248, 235, 0.92);
+      margin-bottom: 10px;
+    }
+    .credits-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(245, 208, 118, 0.25);
+      font-family: var(--font-script);
+      font-style: italic;
+      color: var(--gold);
+      font-size: 1.15rem;
+    }
+
+    /* Dedicated Christmas Bible Verse Card for a Couple */
+    .verse-card {
+      margin: 18px auto 14px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(245, 208, 118, 0.14), rgba(200, 62, 77, 0.12));
+      border: 1px solid rgba(245, 208, 118, 0.45);
+      box-shadow: 0 0 28px rgba(245, 208, 118, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      text-align: center;
+      transition: all 0.45s ease;
+    }
+    .verse-badge {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .verse-quote {
+      font-family: var(--font-script);
+      font-style: italic;
+      font-size: clamp(1.14rem, 2.7vw, 1.34rem);
+      color: var(--cream);
+      line-height: 1.6;
+      margin-bottom: 6px;
+    }
+    .verse-ref {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .verse-extra {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(245, 208, 118, 0.3);
+      font-family: var(--font-script);
+      font-size: 1.05rem;
+      color: rgba(255, 248, 235, 0.9);
+      line-height: 1.55;
+    }
+    .verse-card.expanded .verse-extra {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 18px; }
+    .mb-2 { margin-bottom: 8px; }
+    .gap-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   </style>
 </head>
 <body>
@@ -154,32 +1064,405 @@
   <!-- Background Music (Place your MP3 file in the same folder as index.html and set MUSIC_FILE below) -->
   <audio id="bgMusic" loop preload="auto"></audio>
 
-  <!-- Sound Toggle & Toast Note -->
+  <!-- Sound Toggle -->
   <button id="sound-toggle" class="sound-toggle" aria-label="Toggle music">
     <span id="sound-icon">🔇</span>
     <span id="sound-label">Play Music</span>
   </button>
+
+  <!-- Toast Notification -->
   <div id="toast-note" class="toast-note" role="status" aria-live="polite"></div>
 
   <!-- Subtle Chapter Progress Dots -->
   <nav id="chapter-nav" class="chapter-nav" aria-label="Chapters"></nav>
 
+  <!-- =====================================================================
+       CHAPTER 1: OPENING SCENE
+       ===================================================================== -->
+  <section id="scene-1" class="scene active">
+    <div id="opening-start" class="opening-start">
+      <h1 class="serif-title" style="font-size: clamp(1.8rem, 5vw, 3rem); margin-bottom: 12px;">
+        A Christmas Gift From My Heart
+      </h1>
+      <p class="subtitle" style="margin-bottom: 28px;">
+        Made Especially for Nabina ❤️<br />By Simon
+      </p>
+      <div class="gap-row">
+        <button class="btn-glow" onclick="beginExperience(false)">✨ Open Your Gift</button>
+      </div>
+    </div>
+
+    <div id="forest-stage" class="forest-stage">
+      <div class="opening-stars"></div>
+      <div class="moon"></div>
+      <!-- Glowing Forest Lanterns -->
+      <div class="lantern-dot" style="bottom: 22%; left: 16%;"></div>
+      <div class="lantern-dot" style="bottom: 18%; left: 31%; animation-delay: 0.7s;"></div>
+      <div class="lantern-dot" style="bottom: 24%; right: 20%; animation-delay: 1.2s;"></div>
+      <div class="lantern-dot" style="bottom: 16%; right: 34%; animation-delay: 0.4s;"></div>
+
+      <!-- Pine Forest Silhouette SVG -->
+      <svg viewBox="0 0 1200 260" preserveAspectRatio="none" style="position:absolute; bottom:0; left:0; width:100%; height:40vh; opacity:0.95;">
+        <path d="M0,260 L0,180 L40,90 L80,180 L110,110 L150,190 L210,70 L260,190 L320,130 L370,200 L440,120 L500,205 L700,205 L760,125 L820,195 L890,85 L950,190 L1020,115 L1080,185 L1140,95 L1200,190 L1200,260 Z" fill="#06101c" />
+        <ellipse cx="600" cy="252" rx="460" ry="22" fill="#ffd98a" opacity="0.12" />
+      </svg>
+
+      <!-- Cabin & Golden Nameplate -->
+      <div class="cabin-wrap">
+        <div class="cabin-teaser">Someone left the lights on just for you...</div>
+        <div class="nameplate">A Christmas Gift For Nabina</div>
+        <svg width="220" height="156" viewBox="0 0 220 156" aria-hidden="true">
+          <!-- Chimney & Gentle Smoke -->
+          <rect x="148" y="22" width="18" height="32" rx="2" fill="#2c1910" stroke="#f5d076" stroke-width="0.8" />
+          <circle class="cabin-smoke" cx="157" cy="14" r="6" fill="#e2e8f0" />
+          <circle class="cabin-smoke" cx="164" cy="10" r="8" fill="#e2e8f0" style="animation-delay: 1.6s;" />
+          <!-- Roof -->
+          <polygon points="110,14 10,76 210,76" fill="#2d1a10" stroke="#f5d076" stroke-width="1.6" />
+          <polygon points="110,14 30,72 190,72" fill="#eef4ff" opacity="0.2" />
+          <!-- Cabin Body -->
+          <rect x="30" y="74" width="160" height="74" rx="4" fill="#3d2215" stroke="#22120a" stroke-width="2" />
+          <!-- Door with Warm Golden Crack Glow -->
+          <rect x="91" y="96" width="38" height="52" rx="3" fill="#63361d" stroke="#ffd166" stroke-width="1.4" class="window-glow" />
+          <circle cx="121" cy="124" r="2.6" fill="#ffd166" />
+          <!-- Glowing Windows -->
+          <rect x="46" y="94" width="30" height="26" rx="3" fill="#ffd77a" class="window-glow" />
+          <line x1="61" y1="94" x2="61" y2="120" stroke="#5c331c" stroke-width="2" />
+          <line x1="46" y1="107" x2="76" y2="107" stroke="#5c331c" stroke-width="2" />
+          <rect x="144" y="94" width="30" height="26" rx="3" fill="#ffd77a" class="window-glow" />
+          <line x1="159" y1="94" x2="159" y2="120" stroke="#5c331c" stroke-width="2" />
+          <line x1="144" y1="107" x2="174" y2="107" stroke="#5c331c" stroke-width="2" />
+        </svg>
+        <button class="btn-glow door-btn-pulse mt-3" onclick="goToScene(2)">🚪 Step Inside</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 2: INSIDE THE CABIN
+       ===================================================================== -->
+  <section id="scene-2" class="scene">
+    <div class="cabin-interior">
+      <h2 class="serif-title" style="font-size: clamp(1.5rem, 4vw, 2.2rem);">Inside the Cozy Cabin</h2>
+      <div class="cabin-visual-row">
+        <!-- Decorated Cabin Tree SVG -->
+        <svg width="130" height="170" viewBox="0 0 130 170" aria-label="Christmas tree">
+          <rect x="57" y="140" width="16" height="24" fill="#4b2a17" />
+          <polygon points="65,18 22,82 108,82" fill="#134e35" />
+          <polygon points="65,48 16,115 114,115" fill="#10422d" />
+          <polygon points="65,80 10,145 120,145" fill="#0d3826" />
+          <circle cx="65" cy="18" r="8" fill="#ffd166" />
+          <circle cx="52" cy="68" r="5" fill="#ff5a7a" />
+          <circle cx="80" cy="74" r="5" fill="#ffd166" />
+          <circle cx="44" cy="108" r="5" fill="#7bdff2" />
+          <circle cx="72" cy="102" r="5" fill="#ff5a7a" />
+          <circle cx="88" cy="132" r="5" fill="#ffd166" />
+          <circle cx="38" cy="134" r="5" fill="#ffd166" />
+        </svg>
+
+        <!-- Fireplace SVG with Stockings & Candles -->
+        <svg width="160" height="145" viewBox="0 0 160 145" aria-label="Fireplace">
+          <rect x="10" y="34" width="140" height="106" rx="6" fill="#4a2819" stroke="#2c160c" stroke-width="2" />
+          <rect x="0" y="26" width="160" height="14" rx="4" fill="#5e3420" />
+          <rect x="40" y="64" width="80" height="76" rx="34" fill="#140905" />
+          <path class="fireplace-glow" d="M80,78 C95,98 102,118 80,132 C58,118 65,98 80,78 Z" fill="#ff8c24" />
+          <path class="fireplace-glow" d="M80,96 C88,108 92,120 80,128 C68,120 72,108 80,96 Z" fill="#ffe066" />
+          <!-- Stockings -->
+          <path d="M30,40 h14 v18 l6,8 h-16 l-4,-8 z" fill="#c83e4d" />
+          <path d="M116,40 h14 v18 l6,8 h-16 l-4,-8 z" fill="#2b7a53" />
+          <!-- Candles -->
+          <rect x="20" y="10" width="8" height="16" fill="#fff4d6" />
+          <circle cx="24" cy="7" r="4" fill="#ffd166" />
+          <rect x="132" y="10" width="8" height="16" fill="#fff4d6" />
+          <circle cx="136" cy="7" r="4" fill="#ffd166" />
+        </svg>
+      </div>
+
+      <div class="gift-stage">
+        <div class="gift-tag">To My Beautiful Girl ❤️</div>
+        <button class="btn-glow" onclick="openGiftBox(event)">🎁 Open Your Gift</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 3: THE CHRISTMAS VILLAGE
+       ===================================================================== -->
+  <section id="scene-3" class="scene">
+    <div class="aurora"></div>
+    <h2 class="serif-title" style="font-size: clamp(1.6rem, 4.5vw, 2.5rem); z-index: 3;">
+      The Christmas Village
+    </h2>
+    <div class="village-signs">
+      <div class="wood-sign">"Every Christmas tells a story."</div>
+      <div class="wood-sign">"Tonight's story is ours."</div>
+    </div>
+    <!-- Village Silhouette -->
+    <svg viewBox="0 0 600 130" style="width: min(94vw, 620px); height: auto; z-index: 3; margin-bottom: 14px;">
+      <path d="M0,120 Q150,95 300,115 T600,110 L600,130 L0,130 Z" fill="#dbeafe" opacity="0.22" />
+      <!-- Cottages -->
+      <rect x="65" y="75" width="75" height="45" fill="#1e293b" />
+      <polygon points="102,48 56,77 148,77" fill="#0f172a" />
+      <rect x="85" y="90" width="16" height="16" fill="#ffd166" />
+      <rect x="255" y="65" width="90" height="55" fill="#1e293b" />
+      <polygon points="300,34 245,67 355,67" fill="#0f172a" />
+      <rect x="275" y="80" width="18" height="18" fill="#ffd166" />
+      <rect x="308" y="80" width="18" height="18" fill="#ffd166" />
+      <rect x="455" y="75" width="75" height="45" fill="#1e293b" />
+      <polygon points="492,48 446,77 538,77" fill="#0f172a" />
+      <rect x="484" y="90" width="16" height="16" fill="#ffd166" />
+      <!-- Smiling Snowman -->
+      <circle cx="195" cy="108" r="13" fill="#f8fafc" />
+      <circle cx="195" cy="90" r="9" fill="#f8fafc" />
+      <circle cx="192" cy="88" r="1.4" fill="#0f172a" />
+      <circle cx="198" cy="88" r="1.4" fill="#0f172a" />
+    </svg>
+    <button class="btn-glow" style="z-index: 3;" onclick="goToScene(4)">💌 Continue to Your Letter</button>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 4: A LETTER FROM MY HEART
+       ===================================================================== -->
+  <section id="scene-4" class="scene">
+    <h2 class="serif-title mb-2" style="font-size: clamp(1.5rem, 4vw, 2.2rem);">A Letter From My Heart</h2>
+
+    <div id="envelope-wrap" class="envelope-wrap mt-3" onclick="openLetter()">
+      <div class="envelope">
+        <div class="wax-seal">❤️</div>
+      </div>
+      <p class="subtitle">Tap the wax seal to open your letter</p>
+    </div>
+
+    <article id="letter-paper" class="letter-paper">
+      <p><strong>Dear Nabina,</strong></p>
+      <p>Merry Christmas, my love.</p>
+      <p>People say Christmas is the season of miracles. Maybe they're right. Because somehow, in a world filled with billions of people, life allowed our paths to cross. That became the greatest gift I've ever received.</p>
+      <p>You have given me laughter on difficult days, comfort when life felt heavy, hope when I doubted myself, and memories I will always treasure.</p>
+      <p>Thank you for being patient with me. Thank you for believing in me. Thank you for simply being you.</p>
+      <p>No Christmas gift I could ever buy would equal what you've already given me—your love.</p>
+      <p>Today I just want you to know how deeply appreciated you are. You make my life brighter in ways words can never fully explain.</p>
+      <p>I hope every Christmas we celebrate reminds us that love grows stronger when it is cared for with kindness, honesty, patience, and joy.</p>
+      <p>No matter what tomorrow brings, I will always be thankful for the memories we've shared.</p>
+      <p>Merry Christmas.</p>
+      <p class="sig">With all my love,<br />Simon ❤️</p>
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn-glow" onclick="goToScene(5)">📖 Open Our Story Book</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 5: OUR STORY BOOK
+       ===================================================================== -->
+  <section id="scene-5" class="scene">
+    <h2 class="serif-title mb-2" style="font-size: clamp(1.5rem, 4vw, 2.2rem);">Our Story Book</h2>
+    <p class="subtitle mb-2" style="font-size: 1rem;">Every page holds a piece of us</p>
+
+    <div class="storybook">
+      <div id="book-page" class="book-page">
+        <div id="photo-frame" class="photo-frame"></div>
+        <div id="book-meta" class="book-meta"></div>
+        <div id="book-caption" class="book-caption"></div>
+      </div>
+      <div class="book-controls">
+        <button class="btn-ghost" onclick="turnBookPage(-1)">← Prev</button>
+        <span id="book-counter" style="font-size:0.85rem; color:var(--gold);">1 / 6</span>
+        <button id="book-next-btn" class="btn-glow" style="padding:10px 18px;" onclick="turnBookPage(1)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 6: THE GARDEN OF LOVE
+       ===================================================================== -->
+  <section id="scene-6" class="scene">
+    <h2 class="serif-title" style="font-size: clamp(1.5rem, 4vw, 2.2rem);">The Garden of Love</h2>
+    <p class="subtitle">Tap each glowing rose to bloom a message</p>
+    <div id="roses-grid" class="roses-grid"></div>
+    <button class="btn-glow" onclick="goToScene(7)">⭐ Make a Wish Upon a Star</button>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 7: WISH UPON A STAR
+       ===================================================================== -->
+  <section id="scene-7" class="scene">
+    <h2 class="serif-title" style="font-size: clamp(1.6rem, 4.2vw, 2.4rem);">Wish Upon a Star</h2>
+    <p class="subtitle">Tap the brightest star in the night sky</p>
+    <button id="wish-star-btn" class="wish-star-btn" onclick="triggerWishStar()" aria-label="Brightest star">⭐</button>
+    <p id="wish-message" class="wish-message">
+      "Whenever you look at the night sky, remember that somewhere beneath the same stars, someone is wishing you happiness."
+    </p>
+    <button class="btn-glow" onclick="goToScene(8)">🎄 Decorate Our Tree</button>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 8: DECORATING OUR TREE
+       ===================================================================== -->
+  <section id="scene-8" class="scene">
+    <h2 class="serif-title" style="font-size: clamp(1.5rem, 4vw, 2.2rem);">Decorating Our Tree</h2>
+    <p id="tree-status" class="subtitle">Tap each ornament below to place it on our tree</p>
+
+    <div class="tree-deco-wrap">
+      <svg id="deco-tree-svg" width="210" height="235" viewBox="0 0 210 235">
+        <rect x="92" y="195" width="26" height="32" fill="#4b2a17" />
+        <polygon points="105,28 45,105 165,105" fill="#134e35" />
+        <polygon points="105,65 32,150 178,150" fill="#10422d" />
+        <polygon points="105,105 18,198 192,198" fill="#0d3826" />
+        <g id="tree-ornaments-layer"></g>
+        <text id="tree-star-top" class="tree-star-top" x="105" y="34" text-anchor="middle" font-size="34">⭐</text>
+      </svg>
+
+      <div id="ornament-tray" class="ornament-tray"></div>
+      <button class="btn-glow mt-3" onclick="goToScene(9)">🕰 See Our Time Together</button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 9: TIME TOGETHER
+       ===================================================================== -->
+  <section id="scene-9" class="scene">
+    <h2 class="serif-title" style="font-size: clamp(1.6rem, 4.5vw, 2.4rem);">Time Together</h2>
+    <div class="clock-grid">
+      <div class="time-box"><span id="t-years" class="time-num">0</span><span class="time-lbl">Years</span></div>
+      <div class="time-box"><span id="t-months" class="time-num">0</span><span class="time-lbl">Months</span></div>
+      <div class="time-box"><span id="t-days" class="time-num">0</span><span class="time-lbl">Days</span></div>
+      <div class="time-box"><span id="t-hours" class="time-num">0</span><span class="time-lbl">Hours</span></div>
+      <div class="time-box"><span id="t-mins" class="time-num">0</span><span class="time-lbl">Minutes</span></div>
+      <div class="time-box"><span id="t-secs" class="time-num">0</span><span class="time-lbl">Seconds</span></div>
+    </div>
+    <p class="subtitle" style="margin-bottom: 22px;">Every moment has become part of my favorite memories.</p>
+    <button class="btn-glow" onclick="goToScene(10)">🌍 A Journey Across the World</button>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 10: A JOURNEY ACROSS THE WORLD
+       ===================================================================== -->
+  <section id="scene-10" class="scene">
+    <h2 class="serif-title" style="font-size: clamp(1.5rem, 4vw, 2.3rem);">A Journey Across the World</h2>
+    <div class="globe-wrap">
+      <img
+        id="earth-globe-img"
+        class="globe-img"
+        src="earth.png"
+        alt="Earth from space"
+        onerror="this.style.display='none'"
+      />
+      <div class="globe-lines" style="opacity: 0.22; pointer-events: none;"></div>
+      <div class="globe-heart">❤️</div>
+    </div>
+    <p class="subtitle" style="max-width: 480px; margin-bottom: 22px;">
+      Out of billions of people...<br />
+      Life somehow brought us together.<br />
+      I'll always be grateful for that.
+    </p>
+    <button class="btn-glow" onclick="goToScene(11)">🎅 Santa's Surprise</button>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 11: SANTA'S SURPRISE
+       ===================================================================== -->
+  <section id="scene-11" class="scene">
+    <h2 class="serif-title" style="font-size: clamp(1.5rem, 4vw, 2.3rem);">Santa's Surprise</h2>
+    <div class="santa-stage">
+      <div class="santa-moon"></div>
+      <div class="sleigh-fly">🦌🦌🛷🎅</div>
+      <div class="crystal-heart">💎❤️</div>
+    </div>
+    <p class="subtitle" style="margin-bottom: 20px;">
+      "I've delivered countless presents."<br />
+      <strong style="color: var(--gold);">"But this one is different."</strong>
+    </p>
+    <button class="btn-glow" onclick="goToScene(12)">🎇 Grand Fireworks Finale</button>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 12: GRAND CHRISTMAS FIREWORKS FINALE
+       ===================================================================== -->
+  <section id="scene-12" class="scene">
+    <div id="firework-text" class="firework-text">MERRY CHRISTMAS</div>
+    <div class="firework-emoji-row">❤️ 🎄 ⭐ ✨</div>
+    <div class="gap-row" style="position: relative; z-index: 25;">
+      <button class="btn-ghost" onclick="restartFireworksSequence()">🔄 Replay Fireworks</button>
+      <button class="btn-glow" onclick="goToScene(13)">🌠 Final Message</button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CHAPTER 13: FINAL MESSAGE & END CREDITS
+       ===================================================================== -->
+  <section id="scene-13" class="scene">
+    <div class="final-card">
+      <h2 class="serif-title mb-2" style="font-size: clamp(1.7rem, 4.5vw, 2.4rem);">Merry Christmas, My Love ❤️</h2>
+      <p>Every Christmas brings lights. Every Christmas brings gifts. Every Christmas brings beautiful songs.</p>
+      <p>But my favorite part of Christmas is knowing that I get to celebrate someone as wonderful as you.</p>
+      <p>Thank you for every smile. Thank you for every laugh. Thank you for every memory we've created together.</p>
+      <p>Thank you for the kindness, support, and happiness you've brought into my life.</p>
+      <p>May this Christmas fill your heart with peace, your home with warmth, and your days with joy.</p>
+      <p>May the coming year bring us more reasons to smile, more dreams to chase, and more memories to cherish.</p>
+      <p>No matter where life leads us, I hope you always remember one simple truth:</p>
+      <p style="color: var(--gold); font-size: 1.32rem; font-weight: 600;">You are deeply loved.</p>
+      <p>Merry Christmas, Nabina.</p>
+      <p style="font-size: 1.35rem; color: #ff8fa3; font-weight: 700; margin-top: 12px;">
+        With all my heart,<br />❤️ Simon ❤️
+      </p>
+
+      <!-- Christmas Bible Verse for a Couple -->
+      <div id="christmas-verse-card" class="verse-card">
+        <div class="verse-badge">✝️ Christmas Blessing For Us</div>
+        <div id="verse-quote" class="verse-quote"></div>
+        <div id="verse-ref" class="verse-ref"></div>
+        <div id="verse-extra" class="verse-extra"></div>
+        <button id="verse-toggle-btn" class="btn-ghost mt-3" style="padding: 8px 16px; min-height: 38px; font-size: 0.82rem;" onclick="toggleChristmasVerse()">
+          ✨ Read Christmas Joy Verse (Luke 2:11)
+        </button>
+      </div>
+      </div>
+
+      <div class="credits-footer">
+        "The greatest gift wasn't under the tree. It was the person reading this."
+      </div>
+      <div class="mt-4">
+        <button class="btn-ghost" onclick="goToScene(1)">↻ Experience Again from the Beginning</button>
+      </div>
+    </div>
+  </section>
+
   <script>
     /* =====================================================================
        SIMON'S EASY CUSTOMIZATION CONFIG
        ===================================================================== */
+    // Put your MP3 file in the same folder as index.html and update the filename here
     const MUSIC_FILE = "music.mp3";
+
+    // Uses your local PNG Earth image in the same folder as index.html
     const EARTH_IMAGE = "earth.png";
+
+    // Change this to your exact anniversary / first-met date (YYYY-MM-DDTHH:mm:ss)
     const RELATIONSHIP_START_DATE = new Date('2021-12-10T00:00:00');
 
-    // Add your photo filenames (e.g. "photo1.jpg" or "photo1.png") in the same folder as index.html
+    // Add your real photo filenames (e.g. "photo1.jpg") in the same folder as index.html
     const STORY_PAGES = [
-      { img: "", date: "Chapter I", emoji: "✨", caption: "The day our story began." },
-      { img: "", date: "Chapter II", emoji: "😊", caption: "A smile I'll never forget." },
-      { img: "", date: "Chapter III", emoji: "💛", caption: "One of our happiest memories." },
-      { img: "", date: "Chapter IV", emoji: "🌟", caption: "The adventure that made us laugh all day." },
-      { img: "", date: "Chapter V", emoji: "☕", caption: "The little moments that became my favorite memories." },
-      { img: "", date: "Chapter VI", emoji: "❤️", caption: "Every page of this story became beautiful because you were in it." }
+      { img: "", emoji: "✨", date: "Chapter I", caption: "The day our story began." },
+      { img: "", emoji: "😊", date: "Chapter II", caption: "A smile I'll never forget." },
+      { img: "", emoji: "💛", date: "Chapter III", caption: "One of our happiest memories." },
+      { img: "", emoji: "🌟", date: "Chapter IV", caption: "The adventure that made us laugh all day." },
+      { img: "", emoji: "☕", date: "Chapter V", caption: "The little moments that became my favorite memories." },
+      { img: "", emoji: "❤️", date: "Chapter VI", caption: "Every page of this story became beautiful because you were in it." }
+    ];
+
+    const CHAPTER_TITLES = [
+      "Forest & Cabin",
+      "Inside the Cabin",
+      "Christmas Village",
+      "Letter",
+      "Story Book",
+      "Garden of Love",
+      "Wish Star",
+      "Decorate Tree",
+      "Time Together",
+      "Across the World",
+      "Santa's Surprise",
+      "Fireworks",
+      "Final Message"
     ];
 
     const ROSE_MESSAGES = [
@@ -210,44 +1493,48 @@
     };
 
     /* =====================================================================
-       TOAST HELPER & CHAPTER NAVIGATION
+       TOAST NOTIFICATION HELPER
        ===================================================================== */
-    let toastTimer = null;
+    let toastTimeout = null;
     function showToast(message) {
-      const toast = document.getElementById('toast-note');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+      const el = document.getElementById('toast-note');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
+    /* =====================================================================
+       CHAPTER NAVIGATION, SWIPE & SCENE MANAGEMENT
+       ===================================================================== */
     const TOTAL_SCENES = 13;
     let currentScene = 1;
     const navEl = document.getElementById('chapter-nav');
 
     for (let i = 1; i <= TOTAL_SCENES; i++) {
       const dot = document.createElement('button');
+      const title = CHAPTER_TITLES[i - 1] || `Chapter ${i}`;
       dot.className = 'chapter-dot' + (i === 1 ? ' active' : '');
-      dot.setAttribute('aria-label', `Go to chapter ${i}`);
+      dot.setAttribute('aria-label', `Go to chapter ${i}: ${title}`);
+      dot.setAttribute('title', `${i}. ${title}`);
       dot.addEventListener('click', () => goToScene(i));
       navEl.appendChild(dot);
     }
 
     function goToScene(num) {
       if (num < 1 || num > TOTAL_SCENES) return;
-      const prevEl = document.getElementById(`scene-${currentScene}`);
-      if (prevEl) prevEl.classList.remove('active');
+      document.getElementById(`scene-${currentScene}`).classList.remove('active');
       currentScene = num;
       const target = document.getElementById(`scene-${currentScene}`);
-      if (target) {
-        target.classList.add('active');
-        target.scrollTop = 0;
-      }
+      target.classList.add('active');
+      target.scrollTop = 0;
 
+      // Update dots
       const dots = navEl.querySelectorAll('.chapter-dot');
       dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentScene));
 
+      // Scene-specific hooks
       if (currentScene === 12) {
         startFireworksShow();
       } else {
@@ -256,16 +1543,11 @@
     }
 
     /* =====================================================================
-       HTML5 BACKGROUND MUSIC (#bgMusic) & RESILIENT AUTOPLAY
+       HTML5 BACKGROUND MUSIC (#bgMusic)
        ===================================================================== */
     const bgMusic = document.getElementById('bgMusic');
     bgMusic.src = MUSIC_FILE;
-    bgMusic.loop = true;
-
     let musicPlaying = false;
-    let userPausedMusic = false;
-    let autoplayAttemptedOnce = false;
-    let fallbackListenersAttached = false;
 
     const earthImg = document.getElementById('earth-globe-img');
     if (earthImg && EARTH_IMAGE) {
@@ -280,101 +1562,22 @@
       if (label) label.textContent = playing ? 'Pause Music' : 'Play Music';
     }
 
-    // Detach one-time fallback listeners so playback is only triggered once.
-    function removeAutoplayFallbackListeners() {
-      if (!fallbackListenersAttached) return;
-      fallbackListenersAttached = false;
-      window.removeEventListener('pointerdown', handleFirstInteraction, true);
-      window.removeEventListener('keydown', handleFirstInteraction, true);
-      window.removeEventListener('touchstart', handleFirstInteraction, { capture: true });
-      window.removeEventListener('scroll', handleFirstInteraction, { capture: true });
-      document.removeEventListener('scroll', handleFirstInteraction, { capture: true });
-    }
-
-    // Start music on the visitor's very first interaction if initial autoplay was blocked.
-    async function handleFirstInteraction() {
-      removeAutoplayFallbackListeners();
-      if (userPausedMusic || musicPlaying || !bgMusic.paused) return;
-      await attemptAutoplay(true);
-    }
-
-    function armAutoplayFallbackListeners() {
-      if (fallbackListenersAttached || userPausedMusic || musicPlaying) return;
-      fallbackListenersAttached = true;
-      window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, once: true });
-      window.addEventListener('keydown', handleFirstInteraction, { capture: true, once: true });
-      window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true, once: true });
-      window.addEventListener('scroll', handleFirstInteraction, { capture: true, passive: true, once: true });
-      document.addEventListener('scroll', handleFirstInteraction, { capture: true, passive: true, once: true });
-    }
-
-    // Attempt playback while preserving current volume and suppressing autoplay console errors.
-    async function attemptAutoplay(isFallback = false) {
-      if (userPausedMusic) return false;
-      if (!isFallback && autoplayAttemptedOnce) return musicPlaying;
-      if (!isFallback) autoplayAttemptedOnce = true;
-
-      if (!bgMusic.paused) {
-        updateMusicButton(true);
-        removeAutoplayFallbackListeners();
-        return true;
-      }
-
-      try {
-        // Ensure looping and preserve whatever volume the element currently has.
-        bgMusic.loop = true;
-        const playPromise = bgMusic.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          await playPromise;
-        }
-        updateMusicButton(true);
-        removeAutoplayFallbackListeners();
-        return true;
-      } catch (_err) {
-        // Expected when browsers block unmuted autoplay; arm gesture fallback silently.
-        updateMusicButton(false);
-        armAutoplayFallbackListeners();
-        return false;
-      }
-    }
-
-    async function setSound(enabled) {
+    function setSound(enabled) {
       if (enabled) {
-        userPausedMusic = false;
-        await attemptAutoplay(true);
+        bgMusic.play()
+          .then(() => updateMusicButton(true))
+          .catch(() => {
+            updateMusicButton(false);
+          });
       } else {
-        userPausedMusic = true;
-        removeAutoplayFallbackListeners();
-        try {
-          bgMusic.pause();
-        } catch (_err) {
-          // Ignore pause errors on restricted media states.
-        }
+        bgMusic.pause();
         updateMusicButton(false);
       }
     }
 
-    bgMusic.addEventListener('play', () => {
-      userPausedMusic = false;
-      updateMusicButton(true);
-      removeAutoplayFallbackListeners();
-    });
+    bgMusic.addEventListener('play', () => updateMusicButton(true));
     bgMusic.addEventListener('pause', () => updateMusicButton(false));
-    bgMusic.addEventListener('error', () => {
-      updateMusicButton(false);
-      showToast('Add music.mp3 next to index.html to play audio.');
-    });
-
-    document.getElementById('sound-toggle').addEventListener('click', (event) => {
-      event.stopPropagation();
-      void setSound(!musicPlaying);
-    });
-
-    // Try autoplaying immediately as soon as the script runs and again on DOM ready.
-    void attemptAutoplay(false);
-    document.addEventListener('DOMContentLoaded', () => {
-      void attemptAutoplay(false);
-    }, { once: true });
+    document.getElementById('sound-toggle').addEventListener('click', () => setSound(!musicPlaying));
 
     /* =====================================================================
        CHAPTER 1: OPENING SEQUENCE
@@ -733,7 +1936,6 @@
     window.addEventListener('load', () => {
       drawAmbient();
       drawFX();
-      void attemptAutoplay(false);
     });
   </script>
 </body>
