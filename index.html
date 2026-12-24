@@ -1064,8 +1064,11 @@
   <!-- Background Music (Place your MP3 file in the same folder as index.html and set MUSIC_FILE below) -->
   <audio id="bgMusic" loop preload="auto"></audio>
 
-  <!-- Non-intrusive Status Toast -->
-  <div id="toast-note" class="toast-note" role="status" aria-live="polite"></div>
+  <!-- Sound Toggle -->
+  <button id="sound-toggle" class="sound-toggle" aria-label="Toggle music">
+    <span id="sound-icon">🔇</span>
+    <span id="sound-label">Play Music</span>
+  </button>
 
   <!-- Subtle Chapter Progress Dots -->
   <nav id="chapter-nav" class="chapter-nav" aria-label="Chapters"></nav>
@@ -1238,8 +1241,7 @@
       <p>No matter what tomorrow brings, I will always be thankful for the memories we've shared.</p>
       <p>Merry Christmas.</p>
       <p class="sig">With all my love,<br />Simon ❤️</p>
-      <div class="gap-row" style="margin-top:20px;">
-        <button class="btn-ghost" style="color:#4a2b1d; border-color:rgba(124,31,43,0.35); background:rgba(124,31,43,0.06);" onclick="foldLetter()">✉️ Fold Letter</button>
+      <div style="text-align:center; margin-top:20px;">
         <button class="btn-glow" onclick="goToScene(5)">📖 Open Our Story Book</button>
       </div>
     </article>
@@ -1406,14 +1408,10 @@
         <div id="verse-quote" class="verse-quote"></div>
         <div id="verse-ref" class="verse-ref"></div>
         <div id="verse-extra" class="verse-extra"></div>
-        <div class="gap-row mt-3">
-          <button id="verse-toggle-btn" class="btn-ghost" style="padding: 8px 16px; min-height: 38px; font-size: 0.82rem;" onclick="toggleChristmasVerse()">
-            ✨ Read Christmas Joy Verse (Luke 2:11)
-          </button>
-          <button class="btn-ghost" style="padding: 8px 16px; min-height: 38px; font-size: 0.82rem;" onclick="copyBlessing()">
-            📋 Copy Blessing
-          </button>
-        </div>
+        <button id="verse-toggle-btn" class="btn-ghost mt-3" style="padding: 8px 16px; min-height: 38px; font-size: 0.82rem;" onclick="toggleChristmasVerse()">
+          ✨ Read Christmas Joy Verse (Luke 2:11)
+        </button>
+      </div>
       </div>
 
       <div class="credits-footer">
@@ -1522,16 +1520,18 @@
     }
 
     function goToScene(num) {
-      if (num < 1 || num > TOTAL_SCENES || num === currentScene) return;
+      if (num < 1 || num > TOTAL_SCENES) return;
       document.getElementById(`scene-${currentScene}`).classList.remove('active');
       currentScene = num;
       const target = document.getElementById(`scene-${currentScene}`);
       target.classList.add('active');
       target.scrollTop = 0;
 
+      // Update dots
       const dots = navEl.querySelectorAll('.chapter-dot');
       dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentScene));
 
+      // Scene-specific hooks
       if (currentScene === 12) {
         startFireworksShow();
       } else {
@@ -1539,34 +1539,12 @@
       }
     }
 
-    // Swipe left/right to move between chapters on touch devices
-    let touchStartX = 0;
-    let touchStartY = 0;
-    document.addEventListener('touchstart', (e) => {
-      if (!e.touches || e.touches.length !== 1) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    document.addEventListener('touchend', (e) => {
-      if (!e.changedTouches || e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-        if (dx < 0 && currentScene < TOTAL_SCENES) goToScene(currentScene + 1);
-        if (dx > 0 && currentScene > 1) goToScene(currentScene - 1);
-      }
-    }, { passive: true });
-
     /* =====================================================================
-       HTML5 BACKGROUND MUSIC (#bgMusic) WITH SOFT FADE & FALLBACK NOTE
+       HTML5 BACKGROUND MUSIC (#bgMusic)
        ===================================================================== */
     const bgMusic = document.getElementById('bgMusic');
     bgMusic.src = MUSIC_FILE;
     let musicPlaying = false;
-    let audioLoadError = false;
-    let fadeInterval = null;
-    let userPausedMusic = false;
 
     const earthImg = document.getElementById('earth-globe-img');
     if (earthImg && EARTH_IMAGE) {
@@ -1581,83 +1559,28 @@
       if (label) label.textContent = playing ? 'Pause Music' : 'Play Music';
     }
 
-    function fadeVolume(targetVol, durationMs = 700, onDone) {
-      if (fadeInterval) clearInterval(fadeInterval);
-      const startVol = bgMusic.volume;
-      const delta = targetVol - startVol;
-      const steps = Math.max(1, Math.round(durationMs / 40));
-      let step = 0;
-      fadeInterval = setInterval(() => {
-        step++;
-        const progress = Math.min(1, step / steps);
-        bgMusic.volume = Math.max(0, Math.min(1, startVol + delta * progress));
-        if (progress >= 1) {
-          clearInterval(fadeInterval);
-          fadeInterval = null;
-          if (typeof onDone === 'function') onDone();
-        }
-      }, 40);
-    }
-
-    function setSound(enabled, silentOnBlock = false) {
+    function setSound(enabled) {
       if (enabled) {
-        userPausedMusic = false;
-        bgMusic.volume = 0;
-        const playPromise = bgMusic.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
-              updateMusicButton(true);
-              fadeVolume(0.85, 800);
-            })
-            .catch(() => {
-              updateMusicButton(false);
-              if (!silentOnBlock) {
-                showToast(
-                  audioLoadError
-                    ? `Add ${MUSIC_FILE} next to index.html to play audio.`
-                    : 'Tap anywhere or press Play Music to start the song.'
-                );
-              }
-            });
-        } else {
-          updateMusicButton(true);
-          bgMusic.volume = 0.85;
-        }
+        bgMusic.play()
+          .then(() => updateMusicButton(true))
+          .catch(() => {
+            updateMusicButton(false);
+          });
       } else {
-        userPausedMusic = true;
-        fadeVolume(0, 350, () => {
-          bgMusic.pause();
-          updateMusicButton(false);
-        });
+        bgMusic.pause();
+        updateMusicButton(false);
       }
     }
 
-    bgMusic.addEventListener('error', () => {
-      audioLoadError = true;
-      updateMusicButton(false);
-    });
     bgMusic.addEventListener('play', () => updateMusicButton(true));
     bgMusic.addEventListener('pause', () => updateMusicButton(false));
-    document.getElementById('sound-toggle').addEventListener('click', (e) => {
-      e.stopPropagation();
-      setSound(!musicPlaying);
-    });
-
-    // Attempt autoplay on load; if blocked by browser policy, unlock on first tap/key
-    function unlockAutoplayOnInteraction() {
-      if (!musicPlaying && !userPausedMusic) {
-        setSound(true, true);
-      }
-    }
-    document.addEventListener('pointerdown', unlockAutoplayOnInteraction, { once: true, passive: true });
-    document.addEventListener('keydown', unlockAutoplayOnInteraction, { once: true });
+    document.getElementById('sound-toggle').addEventListener('click', () => setSound(!musicPlaying));
 
     /* =====================================================================
        CHAPTER 1: OPENING SEQUENCE
        ===================================================================== */
     function beginExperience(withSound) {
-      if (withSound || !userPausedMusic) setSound(true, true);
+      if (withSound) setSound(true);
       document.getElementById('opening-start').classList.add('hidden');
       document.getElementById('scene-1').classList.add('moonlit');
       setTimeout(() => {
@@ -2010,7 +1933,6 @@
     window.addEventListener('load', () => {
       drawAmbient();
       drawFX();
-      setSound(true, true);
     });
   </script>
 </body>
