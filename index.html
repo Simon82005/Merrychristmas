@@ -1582,7 +1582,57 @@
     }
 
     function fadeVolume(targetVol, durationMs = 700, onDone) {
-// ... existing code ... -->
+      if (fadeInterval) clearInterval(fadeInterval);
+      const startVol = bgMusic.volume;
+      const delta = targetVol - startVol;
+      const steps = Math.max(1, Math.round(durationMs / 40));
+      let step = 0;
+      fadeInterval = setInterval(() => {
+        step++;
+        const progress = Math.min(1, step / steps);
+        bgMusic.volume = Math.max(0, Math.min(1, startVol + delta * progress));
+        if (progress >= 1) {
+          clearInterval(fadeInterval);
+          fadeInterval = null;
+          if (typeof onDone === 'function') onDone();
+        }
+      }, 40);
+    }
+
+    function setSound(enabled, silentOnBlock = false) {
+      if (enabled) {
+        userPausedMusic = false;
+        bgMusic.volume = 0;
+        const playPromise = bgMusic.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              updateMusicButton(true);
+              fadeVolume(0.85, 800);
+            })
+            .catch(() => {
+              updateMusicButton(false);
+              if (!silentOnBlock) {
+                showToast(
+                  audioLoadError
+                    ? `Add ${MUSIC_FILE} next to index.html to play audio.`
+                    : 'Tap anywhere or press Play Music to start the song.'
+                );
+              }
+            });
+        } else {
+          updateMusicButton(true);
+          bgMusic.volume = 0.85;
+        }
+      } else {
+        userPausedMusic = true;
+        fadeVolume(0, 350, () => {
+          bgMusic.pause();
+          updateMusicButton(false);
+        });
+      }
+    }
+
     bgMusic.addEventListener('error', () => {
       audioLoadError = true;
       updateMusicButton(false);
