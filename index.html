@@ -594,30 +594,36 @@
       opacity: 0;
       transform: rotateY(14deg) scale(0.97);
     }
-    .photo-frame {
-      width: 100%;
-      height: 210px;
-      border-radius: 8px;
-      border: 6px solid #fff;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 0 28px rgba(0, 0, 0, 0.12);
-      background: linear-gradient(135deg, #e7d8be, #cfb68e);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      color: #6b4e2e;
-      font-family: var(--font-script);
-      padding: 12px;
-    }
-    .photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 2px;
-      animation: kenBurnsMemory 11s ease-in-out infinite alternate;
-    }
+    
+.photo-frame {
+width: 100%;
+height: auto;
+min-height: 210px;
+max-height: none;
+border-radius: 8px;
+border: 6px solid #fff;
+box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+background: linear-gradient(135deg, #e7d8be, #cfb68e);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+overflow: visible;
+position: relative;
+color: #6b4e2e;
+font-family: var(--font-script);
+padding: 6px;
+}
+
+.photo-frame img {
+display: block;
+width: 100%;
+height: auto;
+max-height: none;
+object-fit: contain;
+object-position: center;
+border-radius: 2px;
+}
     @keyframes kenBurnsMemory {
       0% { transform: scale(1) translate3d(0, 0, 0); }
       100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
@@ -1440,14 +1446,15 @@
     const RELATIONSHIP_START_DATE = new Date('2021-12-10T00:00:00');
 
     // Add your real photo filenames (e.g. "photo1.jpg") in the same folder as index.html
-    const STORY_PAGES = [
-      { img: "", emoji: "✨", date: "Chapter I", caption: "The day our story began." },
-      { img: "", emoji: "😊", date: "Chapter II", caption: "A smile I'll never forget." },
-      { img: "", emoji: "💛", date: "Chapter III", caption: "One of our happiest memories." },
-      { img: "", emoji: "🌟", date: "Chapter IV", caption: "The adventure that made us laugh all day." },
-      { img: "", emoji: "☕", date: "Chapter V", caption: "The little moments that became my favorite memories." },
-      { img: "", emoji: "❤️", date: "Chapter VI", caption: "Every page of this story became beautiful because you were in it." }
-    ];
+  const STORY_PAGES = [
+  { img: "photo1.jpg", date: "Chapter I", emoji: "✨", caption: "The day our story began." },
+  { img: "photo2.jpg", date: "Chapter II", emoji: "😊", caption: "A smile I'll never forget." },
+  { img: "photo3.jpg", date: "Chapter III", emoji: "💛", caption: "One of our happiest memories." },
+  { img: "photo4.jpg", date: "Chapter IV", emoji: "🌟", caption: "The adventure that made us laugh all day." },
+  { img: "photo5.jpg", date: "Chapter V", emoji: "☕", caption: "The little moments that became my favorite memories." },
+  { img: "photo6.jpg", date: "Chapter VI", emoji: "❤️", caption: "Every page of this story became beautiful because you were in it." }
+];
+  
 
     const CHAPTER_TITLES = [
       "Forest & Cabin",
@@ -1522,26 +1529,27 @@
       navEl.appendChild(dot);
     }
 
-    function goToScene(num) {
-      if (num < 1 || num > TOTAL_SCENES) return;
-      document.getElementById(`scene-${currentScene}`).classList.remove('active');
-      currentScene = num;
-      const target = document.getElementById(`scene-${currentScene}`);
-      target.classList.add('active');
-      target.scrollTop = 0;
+   function goToScene(num) {
+  if (num < 1 || num > TOTAL_SCENES) return;
+  const prevEl = document.getElementById(`scene-${currentScene}`);
+  if (prevEl) prevEl.classList.remove('active');
+  currentScene = num;
+  const target = document.getElementById(`scene-${currentScene}`);
+  if (!target) return;
+  target.classList.add('active');
+  target.scrollTop = 0;
 
-      // Update dots
-      const dots = navEl.querySelectorAll('.chapter-dot');
-      dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentScene));
+  // Update dots
+  const dots = navEl.querySelectorAll('.chapter-dot');
+  dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentScene));
 
-      // Scene-specific hooks
-      if (currentScene === 12) {
-        startFireworksShow();
-      } else {
-        stopFireworksShow();
-      }
-    }
-
+  // Scene-specific hooks
+  if (currentScene === 12) {
+    startFireworksShow();
+  } else {
+    stopFireworksShow();
+  }
+}
     /* =====================================================================
        HTML5 BACKGROUND MUSIC (#bgMusic)
        ===================================================================== */
